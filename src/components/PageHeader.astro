@@ -1,11 +1,13 @@
 ---
 interface Props {
   subtitle: string;
+  intro?: string[];
 }
-const { subtitle } = Astro.props;
+const { subtitle, intro = [] } = Astro.props;
 ---
 
 <header class="page-header text-center container-fluid">
   <h1 class="page-title">Pasticceria Piccole Cose Dolci<br /><span>Moncalieri (Torino)</span></h1>
   <p class="page-subtitle">{subtitle}</p>
+  {intro.map((p) => <p class="page-intro">{p}</p>)}
 </header>

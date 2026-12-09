@@ -44,6 +44,8 @@ Il sito legge i contenuti da un Google Sheet. Questi passaggi vanno fatti **una 
 
 **Avviso in alto sul sito** (es. ferie): nel tab **Info**, alla riga `avviso`, scrivi il testo. Per toglierlo, svuota la cella.
 
+**Testi delle pagine** (facoltativo): nel tab **Info** puoi aggiungere le chiavi `intro_dolci` (frase sotto il titolo) e `testo_dolci` (testo in fondo alla pagina), e lo stesso per `_salato`, `_torte` e `_speciali`. Per andare a capo tra un paragrafo e l'altro lascia una riga vuota. Se non le aggiungi, restano i testi predefiniti.
+
 **Orari**: tab **Orari**, formato `08:00-12:30`. Se un giorno è chiuso, lascia le celle vuote.
 
 **Pubblicare le modifiche**: menu **🧁 Sito → 🔄 Pubblica sito**. Dopo circa 2 minuti il sito è aggiornato. Se te ne dimentichi, il sito si aggiorna comunque da solo ogni notte.

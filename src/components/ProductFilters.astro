@@ -8,7 +8,7 @@ interface Props {
 const { products, sticky = false } = Astro.props;
 // mostra solo i filtri che hanno almeno un prodotto corrispondente
 const filters = [
-  { key: 'lactose', label: 'Senza lattosio', has: products.some((p) => p.lactoseFree) },
+  { key: 'lactose', label: 'Ingredienti senza lattosio', has: products.some((p) => p.lactoseFree) },
   { key: 'gluten', label: 'Senza glutine', has: products.some((p) => p.glutenFree) },
   { key: 'customizable', label: 'Personalizzabili', has: products.some((p) => p.customizable) },
 ].filter((f) => f.has);

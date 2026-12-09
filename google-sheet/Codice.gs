@@ -58,13 +58,14 @@ const NOTES = {
     'Foto': 'Incolla il link di condivisione della foto su Google Drive (la foto deve essere condivisa: "Chiunque abbia il link").',
     'Ordine': 'Facoltativo: numero per ordinare i prodotti (1 = primo).',
     'Visibile': 'Togli la spunta per nascondere il prodotto dal sito senza cancellarlo.',
+    'Senza lattosio': 'Spunta se il prodotto si può preparare CON INGREDIENTI senza lattosio. Sul sito compare "Con ingredienti senza lattosio" (non è una certificazione).',
   },
   'Sezioni speciali': { 'Data': 'Giorno/mese della festività, es. 25/12. Serve a mostrare per prima la festa più vicina.' },
   'FAQ': {
     'Risposta': 'Puoi scrivere [orari] o [indirizzo]: verranno sostituiti in automatico.',
     'Mostra contatti': 'Se spuntato, sotto la risposta compaiono telefono e WhatsApp.',
   },
-  'Info': { 'Valore': 'Chiave "avviso": se compilata, mostra un banner in alto su tutte le pagine (es. "Chiusi per ferie dal 10 al 20 agosto").' },
+  'Info': { 'Valore': 'Chiave "avviso": banner in alto su tutte le pagine (es. "Chiusi per ferie dal 10 al 20 agosto"). Chiavi intro_dolci / testo_dolci (e _salato, _torte, _speciali): sostituiscono i testi descrittivi delle pagine; lascia vuoto per usare quelli predefiniti.' },
   'Orari': { 'Mattina': 'Formato 08:00-12:30. Lascia vuoto se chiuso.' },
   'Allergeni': { 'Allergeni': 'Numeri della legenda separati da spazio, es. 1 3 7.' },
 };

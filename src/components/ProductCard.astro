@@ -21,7 +21,7 @@ const searchText = [p.name, p.description].join(' ').toLowerCase();
     {(p.lactoseFree || p.glutenFree) && (
       <div class="diet-badges">
         {p.lactoseFree && (
-          <button type="button" class="diet-badge" data-bs-toggle="modal" data-bs-target="#legendModal" aria-label="Senza lattosio su richiesta: apri legenda">
+          <button type="button" class="diet-badge" data-bs-toggle="modal" data-bs-target="#legendModal" aria-label="Con ingredienti senza lattosio: apri legenda">
             <img src="/assets/lactose-free.webp" alt="" width="40" height="40" />
           </button>
         )}

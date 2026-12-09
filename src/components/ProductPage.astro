@@ -5,6 +5,8 @@ import ProductGrid from './ProductGrid.astro';
 import ProductFilters from './ProductFilters.astro';
 import ProductModal from './ProductModal.astro';
 import PageHeader from './PageHeader.astro';
+import PageText from './PageText.astro';
+import { pageText, type PageKey } from '../lib/texts';
 import { getProducts, type Category } from '../lib/content';
 
 interface Props {
@@ -12,17 +14,21 @@ interface Props {
   title: string;
   description: string;
   heading: string;
+  /** titolo del testo descrittivo in fondo alla pagina */
+  textTitle: string;
   ogImage?: string;
 }
-const { category, title, description, heading, ogImage } = Astro.props;
+const { category, title, description, heading, textTitle, ogImage } = Astro.props;
 const products = getProducts(category);
+const page = category.toLowerCase() as PageKey;
 ---
 
 <BaseLayout title={title} description={description} ogImage={ogImage}>
-  <PageHeader subtitle={heading} />
+  <PageHeader subtitle={heading} intro={pageText('intro', page)} />
   <ProductFilters products={products} />
   <div class="container-fluid mt-3">
     <ProductGrid products={products} eagerCount={4} />
   </div>
+  <PageText page={page} title={textTitle} />
   <ProductModal />
 </BaseLayout>

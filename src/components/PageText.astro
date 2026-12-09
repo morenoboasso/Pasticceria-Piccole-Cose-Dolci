@@ -1,0 +1,32 @@
+---
+// Testo descrittivo in fondo alle pagine prodotto + box "Come ordinare".
+import { pageText, type PageKey } from '../lib/texts';
+import { contacts } from '../lib/content';
+
+interface Props {
+  page: PageKey;
+  title: string;
+}
+const { page, title } = Astro.props;
+const paragraphs = pageText('testo', page);
+---
+
+<section class="page-text container" aria-labelledby={`text-${page}`}>
+  <div class="row g-4 align-items-start">
+    <div class="col-lg-8">
+      <h2 id={`text-${page}`} class="h4">{title}</h2>
+      {paragraphs.map((p) => <p class="pre-line">{p}</p>)}
+    </div>
+    <aside class="col-lg-4">
+      <div class="order-box">
+        <h2 class="h5"><i class="bi bi-bag-heart me-2" aria-hidden="true"></i>Come ordinare</h2>
+        <p>Non vendiamo online: puoi ordinare per telefono, su WhatsApp o direttamente in negozio.</p>
+        <div class="d-grid gap-2">
+          <a class="btn btn-brand" href={contacts.phoneHref}><i class="bi bi-telephone me-1" aria-hidden="true"></i> {contacts.phone}</a>
+          <a class="btn btn-outline-dark" href={contacts.whatsappHref} target="_blank" rel="noopener"><i class="bi bi-whatsapp me-1" aria-hidden="true"></i> Scrivici su WhatsApp</a>
+        </div>
+        <p class="small mt-2 mb-0">Consegne anche nei comuni limitrofi.</p>
+      </div>
+    </aside>
+  </div>
+</section>

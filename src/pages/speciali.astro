@@ -4,7 +4,9 @@ import PageHeader from '../components/PageHeader.astro';
 import ProductGrid from '../components/ProductGrid.astro';
 import ProductFilters from '../components/ProductFilters.astro';
 import ProductModal from '../components/ProductModal.astro';
+import PageText from '../components/PageText.astro';
 import { getSpecialSections } from '../lib/content';
+import { pageText } from '../lib/texts';
 
 // ordinate per ricorrenza più vicina (ricalcolato anche lato client, vedi script sotto)
 const sections = getSpecialSections();
@@ -14,7 +16,7 @@ const allProducts = sections.flatMap((s) => s.products);
 <BaseLayout
   title="Prodotti Festivi - Pasticceria Moncalieri (To) - Piccole Cose Dolci"
   description="Pasticceria artigianale Piccole Cose Dolci a Moncalieri, Torino. Scopri le nostre deliziose torte artigianali e i dolci perfetti per ogni festa, Pasqua, Natale.">
-  <PageHeader subtitle="Specialità festive" />
+  <PageHeader subtitle="Specialità festive" intro={pageText('intro', 'speciali')} />
 
   <ProductFilters products={allProducts} sticky>
     <Fragment slot="before">
@@ -33,6 +35,7 @@ const allProducts = sections.flatMap((s) => s.products);
       </section>
     ))}
   </div>
+  <PageText page="speciali" title="Le feste in pasticceria, tutto l'anno" />
   <ProductModal />
 </BaseLayout>
 
