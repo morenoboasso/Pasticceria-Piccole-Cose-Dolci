@@ -3,11 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "sync": "node scripts/sync-sheet.mjs",
     "dev": "astro dev",
-    "build": "npm run sync && astro build",
-    "build:offline": "astro build",
-    "preview": "astro preview"
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check"
   },
   "dependencies": {
     "astro": "^7.4.1",
@@ -15,8 +14,6 @@
     "bootstrap-icons": "^1.13.2",
     "file-saver": "^2.0.5",
     "jszip": "^3.10.2",
-    "papaparse": "^5.7.1",
-    "sharp": "^0.35.6",
     "zod": "^4.6.7"
   },
   "devDependencies": {

@@ -1,44 +1,106 @@
-// Accesso ai contenuti del sito (generati da scripts/sync-sheet.mjs a partire dal Google Sheet).
-import content from '../data/content.json';
+// Accesso ai contenuti del sito, letti da src/data/content.json.
+// Il JSON viene validato a ogni build: se c'è un errore (campo mancante, foto inesistente…)
+// la build si ferma con un messaggio che indica esattamente cosa correggere.
+import { existsSync } from 'node:fs';
+import { z } from 'zod';
+import raw from '../data/content.json';
 
-export type Category = 'Dolci' | 'Salato' | 'Torte' | 'Speciali';
+const CATEGORIES = ['Dolci', 'Salato', 'Torte', 'Speciali'] as const;
+export type Category = (typeof CATEGORIES)[number];
 
-export interface Product {
-  visible: boolean;
-  category: Category;
-  section: string;
-  name: string;
-  description: string;
-  curiosity: string;
-  photo: string;
-  customizable: boolean;
-  lactoseFree: boolean;
-  glutenFree: boolean;
-  order: number;
-}
+const timeRange = z.string().regex(/^$|^\d{2}:\d{2}-\d{2}:\d{2}$/, 'usa il formato "08:00-12:30" o "" se chiuso');
 
-export interface Section {
-  visible: boolean;
-  name: string;
-  emoji: string;
+// Campi facoltativi con valori predefiniti: per un prodotto bastano category, name e photo.
+const ProductSchema = z.object({
+  visible: z.boolean().default(true),
+  category: z.enum(CATEGORIES),
+  section: z.string().default(''),
+  name: z.string().min(1),
+  description: z.string().default(''),
+  curiosity: z.string().default(''),
+  /** percorso dentro public/assets, es. "dolci/baci.webp" */
+  photo: z.string().min(1),
+  customizable: z.boolean().default(false),
+  lactoseFree: z.boolean().default(false),
+  glutenFree: z.boolean().default(false),
+  order: z.number().default(9999),
+});
+
+const SectionSchema = z.object({
+  visible: z.boolean().default(true),
+  name: z.string().min(1),
+  emoji: z.string().default(''),
   /** gg/mm */
-  date: string;
+  date: z.string().regex(/^(0[1-9]|[12]\d|3[01])\/(0[1-9]|1[0-2])$/, 'usa il formato gg/mm, es. "25/12"'),
+});
+
+const ContentSchema = z.object({
+  products: z.array(ProductSchema),
+  sections: z.array(SectionSchema),
+  faq: z.array(z.object({
+    question: z.string().min(1),
+    /** può contenere i segnaposto [orari] e [indirizzo] */
+    answer: z.string().min(1),
+    showContacts: z.boolean().default(false),
+    order: z.number().default(9999),
+  })),
+  info: z.object({
+    telefono: z.string().min(1),
+    whatsapp: z.string().min(1),
+    email: z.string().default(''),
+    indirizzo: z.string().min(1),
+    cap: z.string().min(1),
+    citta: z.string().min(1),
+    provincia: z.string().min(1),
+    facebook: z.string().default(''),
+    instagram: z.string().default(''),
+    /** se compilato, mostra un banner in alto su tutte le pagine (es. ferie) */
+    avviso: z.string().default(''),
+  }).catchall(z.string()),
+  hours: z.array(z.object({ day: z.string().min(1), morning: timeRange, afternoon: timeRange })),
+  reviews: z.array(z.object({ author: z.string().min(1), text: z.string().min(1) })),
+  allergens: z.array(z.object({
+    category: z.string().min(1),
+    product: z.string().min(1),
+    ingredients: z.string().default(''),
+    /** numeri della legenda separati da spazio, es. "1 3 7" */
+    allergens: z.string().default(''),
+  })),
+}).superRefine((c, ctx) => {
+  const sections = new Set(c.sections.map((s) => s.name.toLowerCase()));
+  c.products.forEach((p, i) => {
+    if (!existsSync(`public/assets/${p.photo}`)) {
+      ctx.addIssue({ code: 'custom', path: ['products', i, 'photo'], message: `"${p.name}": la foto public/assets/${p.photo} non esiste` });
+    }
+    if (p.category === 'Speciali' && !sections.has(p.section.toLowerCase())) {
+      ctx.addIssue({ code: 'custom', path: ['products', i, 'section'], message: `"${p.name}": la sezione "${p.section}" non esiste in "sections"` });
+    }
+  });
+});
+
+function load() {
+  const result = ContentSchema.safeParse(raw);
+  if (!result.success) {
+    const lines = result.error.issues.map((i) => `  • ${i.path.join('.')}: ${i.message}`);
+    throw new Error(`Errori in src/data/content.json:\n${lines.join('\n')}`);
+  }
+  return result.data;
 }
 
-export interface Faq { question: string; answer: string; showContacts: boolean; order: number }
-export interface Hours { day: string; morning: string; afternoon: string }
-export interface Review { author: string; text: string }
-export interface Allergen { category: string; product: string; ingredients: string; allergens: string }
+const content = load();
 
-const products = content.products as Product[];
+export type Product = z.infer<typeof ProductSchema>;
+export type Section = z.infer<typeof SectionSchema>;
+export type Hours = (typeof content.hours)[number];
 
 const byOrder = <T extends { order: number }>(a: T, b: T) => a.order - b.order;
 
-export const info = content.info as Record<string, string>;
-export const hours = content.hours as Hours[];
-export const reviews = content.reviews as Review[];
-export const allergens = content.allergens as Allergen[];
-export const faq = (content.faq as Faq[]).slice().sort(byOrder);
+const products = content.products;
+export const info = content.info;
+export const hours = content.hours;
+export const reviews = content.reviews;
+export const allergens = content.allergens;
+export const faq = content.faq.slice().sort(byOrder);
 
 export const photoUrl = (photo: string) => `/assets/${photo}`;
 
@@ -61,7 +123,7 @@ export function daysUntil(date: string, today = new Date()): number {
 
 export function getSpecialSections() {
   const specials = getProducts('Speciali');
-  return (content.sections as Section[])
+  return content.sections
     .filter((s) => s.visible)
     .map((s) => ({
       ...s,

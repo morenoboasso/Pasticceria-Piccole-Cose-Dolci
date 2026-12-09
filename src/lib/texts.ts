@@ -1,5 +1,5 @@
 // Testi descrittivi delle pagine (utili per SEO e per l'approvazione AdSense).
-// Ogni testo si può sovrascrivere dal Google Sheet, tab "Info", con la chiave indicata
+// Ogni testo si può sovrascrivere in src/data/content.json, dentro "info", con la chiave indicata
 // (es. intro_dolci). Paragrafi separati da una riga vuota.
 import { info } from './content';
 
@@ -39,7 +39,7 @@ A Carnevale non possono mancare le bugie, mentre per San Valentino, la Festa del
 I prodotti delle feste sono disponibili solo in certi periodi dell'anno e spesso vanno prenotati: chiamaci o scrivici su WhatsApp per sapere cosa è disponibile.`,
 };
 
-/** Testo della pagina: dal foglio (tab Info) se presente, altrimenti il testo predefinito. Restituisce i paragrafi. */
+/** Testo della pagina: da content.json (info) se presente, altrimenti il testo predefinito. Restituisce i paragrafi. */
 export function pageText(kind: 'intro' | 'testo', page: PageKey): string[] {
   const key = `${kind}_${page}` as const;
   const text = info[key]?.trim() || DEFAULTS[key];

@@ -6,7 +6,7 @@ const LEGEND = [
   'Glutine', 'Crostacei', 'Uova', 'Pesce', 'Arachidi', 'Soia', 'Latte', 'Frutta a guscio',
   'Sedano', 'Senape', 'Semi di sesamo', 'Anidride solforosa e solfiti', 'Lupini', 'Molluschi',
 ];
-// raggruppa per categoria mantenendo l'ordine del foglio
+// raggruppa per categoria mantenendo l'ordine del JSON
 const groups = [...new Set(allergens.map((a) => a.category))].map((category) => ({
   category,
   items: allergens.filter((a) => a.category === category),
