@@ -1,0 +1,11 @@
+---
+interface Props {
+  subtitle: string;
+}
+const { subtitle } = Astro.props;
+---
+
+<header class="page-header text-center container-fluid">
+  <h1 class="page-title">Pasticceria Piccole Cose Dolci<br /><span>Moncalieri (Torino)</span></h1>
+  <p class="page-subtitle">{subtitle}</p>
+</header>

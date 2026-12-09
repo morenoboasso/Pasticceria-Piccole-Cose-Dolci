@@ -1,0 +1,170 @@
+---
+import { readdirSync } from 'node:fs';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { reviews } from '../lib/content';
+
+// le foto dei 30 anni sono lette dalla cartella: basta aggiungere/togliere file
+const photos30 = readdirSync('public/assets/30')
+  .filter((f) => /\.(webp|jpe?g|png)$/i.test(f))
+  .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+  .map((f) => `/assets/30/${f}`);
+
+const team = [
+  {
+    name: 'Daniele Boasso',
+    photo: '/assets/daniele_boasso.jpeg',
+    text: 'Fondatore e maestro pasticcere, Daniele si dedica con passione alla preparazione di dolci prelibati e alla gestione del laboratorio. Ogni dolce che prepariamo è frutto del suo talento e della sua esperienza.',
+  },
+  {
+    name: 'Silvia Siviero',
+    photo: '/assets/silvia_siviero.jpeg',
+    text: "Maestra pasticcera, Silvia si occupa della gestione quotidiana del laboratorio e dell'interazione con i clienti. La sua attenzione ai dettagli assicura un servizio impeccabile e dolci sempre freschi e gustosi.",
+  },
+];
+---
+
+<BaseLayout
+  title="Chi Siamo - Pasticceria Moncalieri Torino - Piccole Cose Dolci"
+  ogImage="/assets/pasticceri.jpeg">
+  <div class="container my-5">
+    <section class="text-center about">
+      <h1 class="chisiamo-section-title">Chi Siamo</h1>
+      <p class="chisiamo-section-text mx-auto">
+        Benvenuti a Piccole Cose Dolci, il laboratorio artigianale di pasticceria che, dal settembre 1994, regala
+        dolcezza e sorrisi a Moncalieri. Fondata dai fratelli Boasso, Daniele e Marco, la nostra pasticceria si è
+        affermata come una vera e propria istituzione locale, situata a Moncalieri in Via G. Boccardo 8.
+      </p>
+      <p class="chisiamo-section-text mx-auto">
+        Con una passione che affonda le radici nel 1994, anno in cui abbiamo iniziato il nostro viaggio nel mondo della
+        pasticceria, siamo orgogliosi di portare avanti la tradizione artigianale con dedizione e amore. Attualmente,
+        Daniele Boasso e Silvia Siviero si occupano con grande cura e creatività di ogni dolce che offriamo, dalla
+        preparazione alla vendita, per garantire un'esperienza unica a tutti i nostri clienti.
+      </p>
+    </section>
+
+    {photos30.length > 0 && (
+      <section class="text-center my-5">
+        <h2>Festeggiamo 30 anni di attività!</h2>
+        <button type="button" class="btn btn-brand mt-2" data-bs-toggle="modal" data-bs-target="#carouselModal">
+          <i class="bi bi-images me-1" aria-hidden="true"></i> Mostra Slideshow
+        </button>
+      </section>
+    )}
+
+    <section class="my-5">
+      <h2 class="text-center mb-4">Il Nostro Team</h2>
+      <div class="row g-4">
+        {team.map((m) => (
+          <div class="col-md-6">
+            <div class="chisiamo-card text-center h-100 p-3">
+              <img src={m.photo} alt={m.name} class="team-photo shadow my-3" width="200" height="200" loading="lazy" />
+              <h3 class="h4">{m.name}</h3>
+              <p class="mb-0">{m.text}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    {reviews.length > 0 && (
+      <section class="my-5">
+        <h2 class="text-center mb-4">Cosa Dicono di Noi</h2>
+        <div class="carousel slide" id="testimonialCarousel" data-bs-ride="carousel">
+          <div class="carousel-inner">
+            {reviews.map((r, i) => (
+              <div class:list={['carousel-item', { active: i === 0 }]}>
+                <figure class="chisiamo-testimonial text-center p-4 mx-auto">
+                  <blockquote class="mb-2">“{r.text}”</blockquote>
+                  <figcaption><i class="bi bi-google me-1" aria-hidden="true"></i><strong>{r.author}</strong></figcaption>
+                </figure>
+              </div>
+            ))}
+          </div>
+          <button class="carousel-control-prev" type="button" data-bs-target="#testimonialCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Precedente</span>
+          </button>
+          <button class="carousel-control-next" type="button" data-bs-target="#testimonialCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Successiva</span>
+          </button>
+        </div>
+      </section>
+    )}
+  </div>
+
+  <div class="modal fade" id="carouselModal" tabindex="-1" aria-labelledby="carouselModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-fullscreen">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="carouselModalLabel">30 Anni di Piccole Cose Dolci</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button>
+        </div>
+        <div class="modal-body d-flex flex-column">
+          <p id="photoCounter" class="text-center mb-2" aria-live="polite">1 di {photos30.length}</p>
+          <div id="carousel30anni" class="carousel slide flex-grow-1">
+            <div class="carousel-inner gallery-inner">
+              {photos30.map((src, i) => (
+                <div class:list={['carousel-item', { active: i === 0 }]}>
+                  <img src={src} class="d-block mx-auto" alt={`30 anni - foto ${i + 1}`} loading={i === 0 ? 'eager' : 'lazy'} />
+                </div>
+              ))}
+            </div>
+            <button class="carousel-control-prev" type="button" data-bs-target="#carousel30anni" data-bs-slide="prev">
+              <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+              <span class="visually-hidden">Precedente</span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#carousel30anni" data-bs-slide="next">
+              <span class="carousel-control-next-icon" aria-hidden="true"></span>
+              <span class="visually-hidden">Successiva</span>
+            </button>
+          </div>
+        </div>
+        <div class="modal-footer justify-content-center">
+          <a id="downloadSingle" href={photos30[0]} download class="btn btn-brand">
+            <i class="bi bi-download me-1" aria-hidden="true"></i> Scarica
+          </a>
+          <button id="downloadAll" type="button" class="btn btn-secondary">
+            <i class="bi bi-file-zip me-1" aria-hidden="true"></i> Scarica tutte
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  const carousel = document.getElementById('carousel30anni');
+  if (carousel) {
+    const images = [...carousel.querySelectorAll<HTMLImageElement>('.carousel-item img')].map((i) => i.getAttribute('src')!);
+    const counter = document.getElementById('photoCounter')!;
+    const single = document.getElementById('downloadSingle') as HTMLAnchorElement;
+    const all = document.getElementById('downloadAll') as HTMLButtonElement;
+
+    carousel.addEventListener('slide.bs.carousel', (event) => {
+      const index = (event as Event & { to: number }).to;
+      counter.textContent = `${index + 1} di ${images.length}`;
+      single.href = images[index];
+    });
+
+    all.addEventListener('click', async () => {
+      const label = all.innerHTML;
+      all.disabled = true;
+      all.textContent = 'Preparazione…';
+      try {
+        // caricati solo quando servono
+        const [{ default: JSZip }, { saveAs }] = await Promise.all([import('jszip'), import('file-saver')]);
+        const zip = new JSZip();
+        await Promise.all(
+          images.map(async (src) => zip.file(src.split('/').pop()!, await (await fetch(src)).blob())),
+        );
+        saveAs(await zip.generateAsync({ type: 'blob' }), 'foto 30 anni - Unzippami!.zip');
+      } catch {
+        alert('Download non riuscito, riprova più tardi.');
+      } finally {
+        all.disabled = false;
+        all.innerHTML = label;
+      }
+    });
+  }
+</script>

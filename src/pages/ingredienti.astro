@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { allergens } from '../lib/content';
+
+const LEGEND = [
+  'Glutine', 'Crostacei', 'Uova', 'Pesce', 'Arachidi', 'Soia', 'Latte', 'Frutta a guscio',
+  'Sedano', 'Senape', 'Semi di sesamo', 'Anidride solforosa e solfiti', 'Lupini', 'Molluschi',
+];
+// raggruppa per categoria mantenendo l'ordine del foglio
+const groups = [...new Set(allergens.map((a) => a.category))].map((category) => ({
+  category,
+  items: allergens.filter((a) => a.category === category),
+}));
+const allergenNames = (codes: string) =>
+  codes.split(/[\s,;]+/).filter(Boolean).map((c) => LEGEND[Number(c) - 1] ? `${c}. ${LEGEND[Number(c) - 1]}` : c).join(', ');
+---
+
+<BaseLayout title="Ingredienti e Allergeni - Piccole Cose Dolci" description="Elenco ingredienti e allergeni dei prodotti della Pasticceria Piccole Cose Dolci di Moncalieri.">
+  <div class="container allergen-page my-5">
+    <h1 class="text-center">Elenco Ingredienti e Allergeni</h1>
+    <h2 class="text-center">Legenda Allergeni</h2>
+    <ol class="allergen-legend">
+      {LEGEND.map((l) => <li>{l}</li>)}
+    </ol>
+    {groups.map((g) => (
+      <section>
+        <h2>{g.category}</h2>
+        {g.items.map((p) => (
+          <div class="allergen-product">
+            <h3>{p.product}</h3>
+            {p.ingredients && <div class="small"><strong>Ingredienti:</strong> {p.ingredients}</div>}
+            {p.allergens && <div class="small"><strong>Allergeni:</strong> {allergenNames(p.allergens)}</div>}
+          </div>
+        ))}
+      </section>
+    ))}
+  </div>
+</BaseLayout>

@@ -1,0 +1,28 @@
+{
+  "name": "piccole-cose-dolci",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync": "node scripts/sync-sheet.mjs",
+    "dev": "astro dev",
+    "build": "npm run sync && astro build",
+    "build:offline": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "astro": "^7.4.1",
+    "bootstrap": "^5.3.9",
+    "bootstrap-icons": "^1.13.2",
+    "file-saver": "^2.0.5",
+    "jszip": "^3.10.2",
+    "papaparse": "^5.7.1",
+    "sharp": "^0.35.6",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/bootstrap": "^5.2.11",
+    "@types/file-saver": "^2.0.7",
+    "typescript": "^6.0.3"
+  }
+}

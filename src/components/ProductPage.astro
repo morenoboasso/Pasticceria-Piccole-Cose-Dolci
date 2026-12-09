@@ -1,0 +1,28 @@
+---
+// Pagina standard di una categoria: titolo, filtri, griglia prodotti, modale.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProductGrid from './ProductGrid.astro';
+import ProductFilters from './ProductFilters.astro';
+import ProductModal from './ProductModal.astro';
+import PageHeader from './PageHeader.astro';
+import { getProducts, type Category } from '../lib/content';
+
+interface Props {
+  category: Exclude<Category, 'Speciali'>;
+  title: string;
+  description: string;
+  heading: string;
+  ogImage?: string;
+}
+const { category, title, description, heading, ogImage } = Astro.props;
+const products = getProducts(category);
+---
+
+<BaseLayout title={title} description={description} ogImage={ogImage}>
+  <PageHeader subtitle={heading} />
+  <ProductFilters products={products} />
+  <div class="container-fluid mt-3">
+    <ProductGrid products={products} eagerCount={4} />
+  </div>
+  <ProductModal />
+</BaseLayout>

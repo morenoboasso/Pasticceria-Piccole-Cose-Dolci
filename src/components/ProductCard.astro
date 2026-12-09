@@ -1,0 +1,63 @@
+---
+import { photoUrl, type Product } from '../lib/content';
+
+interface Props {
+  product: Product;
+  eager?: boolean;
+}
+const { product: p, eager = false } = Astro.props;
+const src = photoUrl(p.photo);
+const searchText = [p.name, p.description].join(' ').toLowerCase();
+---
+
+<div
+  class="col-lg-3 col-md-4 col-6 mb-4 product-col"
+  data-search={searchText}
+  data-customizable={p.customizable ? '1' : undefined}
+  data-lactose={p.lactoseFree ? '1' : undefined}
+  data-gluten={p.glutenFree ? '1' : undefined}>
+  <article class="card shadow card-custom">
+    {p.customizable && <span class="custom-label shadow-sm">PERSONALIZZABILE</span>}
+    {(p.lactoseFree || p.glutenFree) && (
+      <div class="diet-badges">
+        {p.lactoseFree && (
+          <button type="button" class="diet-badge" data-bs-toggle="modal" data-bs-target="#legendModal" aria-label="Senza lattosio su richiesta: apri legenda">
+            <img src="/assets/lactose-free.webp" alt="" width="40" height="40" />
+          </button>
+        )}
+        {p.glutenFree && (
+          <button type="button" class="diet-badge" data-bs-toggle="modal" data-bs-target="#legendModal" aria-label="Senza glutine su richiesta: apri legenda">
+            <img src="/assets/glutenfree.webp" alt="" width="40" height="40" />
+          </button>
+        )}
+      </div>
+    )}
+    <img
+      src={src}
+      class="card-img-top product-img"
+      alt={p.name}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+      width="400"
+      height="400"
+    />
+    <div class="card-body">
+      <h3 class="card-title card-text-custom">
+        <button
+          type="button"
+          class="stretched-link btn-unstyled"
+          data-product-open
+          data-img={src}
+          data-name={p.name}
+          data-description={p.description}
+          data-curiosity={p.curiosity}
+          data-customizable={p.customizable ? '1' : undefined}
+          data-lactose={p.lactoseFree ? '1' : undefined}
+          data-gluten={p.glutenFree ? '1' : undefined}>
+          {p.name}
+        </button>
+      </h3>
+      {p.description && <p class="card-text-descr-custom">{p.description}</p>}
+    </div>
+  </article>
+</div>

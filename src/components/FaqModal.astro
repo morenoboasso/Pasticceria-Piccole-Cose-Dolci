@@ -1,0 +1,45 @@
+---
+import { faq, faqAnswerText, contacts } from '../lib/content';
+---
+
+<button type="button" class="faq-fab shadow" data-bs-toggle="modal" data-bs-target="#faqModal" aria-label="Domande frequenti">
+  <img src="/assets/qna.webp" alt="" width="55" height="55" />
+</button>
+
+<div class="modal fade qna" id="faqModal" tabindex="-1" aria-labelledby="faqModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="faqModalLabel">Domande frequenti (FAQ)</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button>
+      </div>
+      <div class="modal-body p-2">
+        <div class="accordion" id="faqAccordion">
+          {faq.map((f, i) => (
+            <div class="accordion-item">
+              <h3 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target={`#faq-${i}`} aria-expanded="false" aria-controls={`faq-${i}`}>
+                  {f.question}
+                </button>
+              </h3>
+              <div id={`faq-${i}`} class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                  <span class="pre-line">{faqAnswerText(f.answer)}</span>
+                  {f.showContacts && (
+                    <div class="mt-2">
+                      Negozio: <a class="faqlink" href={contacts.phoneHref}>{contacts.phone}</a><br />
+                      WhatsApp: <a class="faqlink" target="_blank" rel="noopener" href={contacts.whatsappHref}>{contacts.whatsapp}</a>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div class="modal-footer-static">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Chiudi</button>
+      </div>
+    </div>
+  </div>
+</div>

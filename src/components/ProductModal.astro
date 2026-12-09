@@ -1,0 +1,70 @@
+---
+---
+
+<div class="modal fade" id="productModal" tabindex="-1" aria-labelledby="productModalTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content product-modal shadow-lg">
+      <button type="button" class="btn-close product-modal-close" data-bs-dismiss="modal" aria-label="Chiudi"></button>
+      <div class="modal-body">
+        <img src="" class="img-fluid rounded product-modal-img" id="productModalImg" alt="" />
+        <h2 id="productModalTitle" class="h4 mt-3 mx-1"></h2>
+        <p id="productModalDescription" class="mx-1 mb-2 text-secondary-custom fw-semibold"></p>
+        <div id="productModalTags" class="mx-1 mb-2 d-flex flex-wrap gap-2"></div>
+        <p id="productModalCuriosity" class="mx-1 mb-1 text-secondary-custom fst-italic"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="legendModal" tabindex="-1" aria-labelledby="legendModalTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="legendModalTitle">Legenda</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button>
+      </div>
+      <div class="modal-body">
+        <div class="legend-item"><img src="/assets/lactose-free.webp" alt="" width="40" height="40" /><p>Senza lattosio su richiesta</p></div>
+        <div class="legend-item"><img src="/assets/glutenfree.webp" alt="" width="40" height="40" /><p>Senza glutine su richiesta</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { Modal } from 'bootstrap';
+
+  const modalEl = document.getElementById('productModal')!;
+  const modal = Modal.getOrCreateInstance(modalEl);
+  const img = document.getElementById('productModalImg') as HTMLImageElement;
+  const title = document.getElementById('productModalTitle')!;
+  const description = document.getElementById('productModalDescription')!;
+  const curiosity = document.getElementById('productModalCuriosity')!;
+  const tags = document.getElementById('productModalTags')!;
+
+  const TAGS: [key: string, label: string][] = [
+    ['customizable', 'Personalizzabile'],
+    ['lactose', 'Senza lattosio su richiesta'],
+    ['gluten', 'Senza glutine su richiesta'],
+  ];
+
+  document.addEventListener('click', (event) => {
+    const trigger = (event.target as Element).closest<HTMLElement>('[data-product-open]');
+    if (!trigger) return;
+    const d = trigger.dataset;
+    img.src = d.img ?? '';
+    img.alt = d.name ?? '';
+    title.textContent = d.name ?? '';
+    description.textContent = d.description ?? '';
+    curiosity.textContent = d.curiosity ? `Curiosità: ${d.curiosity}` : '';
+    tags.replaceChildren(
+      ...TAGS.filter(([key]) => d[key]).map(([, label]) => {
+        const span = document.createElement('span');
+        span.className = 'badge rounded-pill product-tag';
+        span.textContent = label;
+        return span;
+      }),
+    );
+    modal.show(trigger);
+  });
+</script>

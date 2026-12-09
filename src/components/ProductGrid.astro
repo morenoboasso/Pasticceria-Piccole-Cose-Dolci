@@ -1,0 +1,15 @@
+---
+import ProductCard from './ProductCard.astro';
+import type { Product } from '../lib/content';
+
+interface Props {
+  products: Product[];
+  /** quante immagini caricare subito (sopra la piega) */
+  eagerCount?: number;
+}
+const { products, eagerCount = 0 } = Astro.props;
+---
+
+<div class="row product-grid">
+  {products.map((p, i) => <ProductCard product={p} eager={i < eagerCount} />)}
+</div>

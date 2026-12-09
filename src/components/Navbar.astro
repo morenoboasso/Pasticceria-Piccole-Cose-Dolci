@@ -1,0 +1,38 @@
+---
+const links = [
+  { href: '/index.html', label: '🧁 Pasticcini e Dolcetti', match: ['/', '/index.html'] },
+  { href: '/salato.html', label: '🥖 Il Nostro Salato' },
+  { href: '/torte.html', label: '🍰 Torte classiche e personalizzate' },
+  { href: '/speciali.html', label: '🎉 Specialità festive' },
+  { href: '/chi-siamo.html', label: '👨‍🍳 Chi Siamo' },
+];
+const current = Astro.url.pathname;
+const isActive = (l: (typeof links)[number]) => (l.match ?? [l.href]).includes(current);
+---
+
+<nav class="navbar navbar-expand-lg navbar-light sticky-top shadow-sm appbar-custom px-3" aria-label="Navigazione principale">
+  <a href="/" class="navbar-brand py-1">
+    <img class="brand-logo shadow-sm" src="/assets/Logo.webp" alt="Pasticceria Piccole Cose Dolci" width="64" height="64" />
+  </a>
+  <button
+    class="navbar-toggler shadow-sm collapse-custom"
+    type="button"
+    data-bs-toggle="collapse"
+    data-bs-target="#navbarNav"
+    aria-controls="navbarNav"
+    aria-expanded="false"
+    aria-label="Apri il menu">
+    <span class="navbar-toggler-icon"></span>
+  </button>
+  <div class="collapse navbar-collapse text-center" id="navbarNav">
+    <ul class="navbar-nav mx-auto">
+      {links.map((l) => (
+        <li class="nav-item px-2">
+          <a class:list={['nav-link', { active: isActive(l) }]} href={l.href} aria-current={isActive(l) ? 'page' : undefined}>
+            {l.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</nav>

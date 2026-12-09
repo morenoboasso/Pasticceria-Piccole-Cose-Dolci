@@ -1,0 +1,63 @@
+---
+import type { Product } from '../lib/content';
+
+interface Props {
+  products: Product[];
+  sticky?: boolean;
+}
+const { products, sticky = false } = Astro.props;
+// mostra solo i filtri che hanno almeno un prodotto corrispondente
+const filters = [
+  { key: 'lactose', label: 'Senza lattosio', has: products.some((p) => p.lactoseFree) },
+  { key: 'gluten', label: 'Senza glutine', has: products.some((p) => p.glutenFree) },
+  { key: 'customizable', label: 'Personalizzabili', has: products.some((p) => p.customizable) },
+].filter((f) => f.has);
+---
+
+<div class:list={['product-filters container-fluid', { 'is-sticky': sticky }]}>
+  <div class="d-flex flex-wrap gap-2 align-items-center justify-content-center">
+    <slot name="before" />
+    <label class="visually-hidden" for="product-search">Cerca un prodotto</label>
+    <div class="input-group search-box">
+      <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+      <input id="product-search" type="search" class="form-control" placeholder="Cerca (es. pistacchio)" autocomplete="off" />
+    </div>
+    {filters.map((f) => (
+      <>
+        <input type="checkbox" class="btn-check" id={`filter-${f.key}`} data-filter={f.key} autocomplete="off" />
+        <label class="btn btn-sm btn-filter" for={`filter-${f.key}`}>{f.label}</label>
+      </>
+    ))}
+  </div>
+</div>
+<p class="text-center text-secondary-custom my-5" data-empty-message hidden>
+  Nessun prodotto trovato. Prova a cambiare ricerca o chiedici in negozio!
+</p>
+
+<script>
+  const search = document.getElementById('product-search') as HTMLInputElement;
+  const toggles = [...document.querySelectorAll<HTMLInputElement>('[data-filter]')];
+  const cols = [...document.querySelectorAll<HTMLElement>('.product-col')];
+  const groups = [...document.querySelectorAll<HTMLElement>('[data-filter-group]')];
+  const empty = document.querySelector<HTMLElement>('[data-empty-message]')!;
+
+  const normalize = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+  function apply() {
+    const terms = normalize(search.value).split(/\s+/).filter(Boolean);
+    const active = toggles.filter((t) => t.checked).map((t) => t.dataset.filter!);
+    let visible = 0;
+    for (const col of cols) {
+      const text = normalize(col.dataset.search ?? '');
+      const show = terms.every((t) => text.includes(t)) && active.every((f) => col.dataset[f]);
+      col.hidden = !show;
+      if (show) visible++;
+    }
+    for (const g of groups) g.hidden = !g.querySelector('.product-col:not([hidden])');
+    empty.hidden = visible > 0;
+    document.dispatchEvent(new CustomEvent('products:filtered'));
+  }
+
+  search.addEventListener('input', apply);
+  toggles.forEach((t) => t.addEventListener('change', apply));
+</script>

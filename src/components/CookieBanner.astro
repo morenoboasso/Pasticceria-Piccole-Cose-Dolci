@@ -1,0 +1,42 @@
+---
+---
+
+<div id="cookie-banner" class="cookie-banner" role="dialog" aria-live="polite" aria-label="Consenso cookie" hidden>
+  <span>Usiamo cookie per funzionalità, statistiche e annunci nel rispetto della tua privacy.</span>
+  <a href="/cookie-policy.html">Scopri di più</a>
+  <div class="d-flex gap-2">
+    <button type="button" data-consent="denied" class="btn btn-outline-dark btn-sm">Rifiuta</button>
+    <button type="button" data-consent="granted" class="btn btn-dark btn-sm">Accetta</button>
+  </div>
+</div>
+
+<script>
+  const KEY = 'pasticceria_consent';
+  const banner = document.getElementById('cookie-banner')!;
+
+  function updateConsent(granted: boolean) {
+    const value = granted ? 'granted' : 'denied';
+    window.gtag?.('consent', 'update', {
+      ad_storage: value,
+      analytics_storage: value,
+      ad_user_data: value,
+      ad_personalization: value,
+      functionality_storage: value,
+    });
+  }
+
+  try {
+    if (!localStorage.getItem(KEY)) banner.hidden = false;
+  } catch {
+    banner.hidden = false;
+  }
+
+  banner.querySelectorAll<HTMLButtonElement>('[data-consent]').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      const choice = btn.dataset.consent as 'granted' | 'denied';
+      try { localStorage.setItem(KEY, choice); } catch {}
+      updateConsent(choice === 'granted');
+      banner.hidden = true;
+    }),
+  );
+</script>

@@ -1,0 +1,61 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import ProductGrid from '../components/ProductGrid.astro';
+import ProductFilters from '../components/ProductFilters.astro';
+import ProductModal from '../components/ProductModal.astro';
+import { getSpecialSections } from '../lib/content';
+
+// ordinate per ricorrenza più vicina (ricalcolato anche lato client, vedi script sotto)
+const sections = getSpecialSections();
+const allProducts = sections.flatMap((s) => s.products);
+---
+
+<BaseLayout
+  title="Prodotti Festivi - Pasticceria Moncalieri (To) - Piccole Cose Dolci"
+  description="Pasticceria artigianale Piccole Cose Dolci a Moncalieri, Torino. Scopri le nostre deliziose torte artigianali e i dolci perfetti per ogni festa, Pasqua, Natale.">
+  <PageHeader subtitle="Specialità festive" />
+
+  <ProductFilters products={allProducts} sticky>
+    <Fragment slot="before">
+      <label class="visually-hidden" for="section-select">Vai alla festività</label>
+      <select class="form-select section-select" id="section-select">
+        {sections.map((s) => <option value={s.id} data-date={s.date}>{s.emoji} {s.name}</option>)}
+      </select>
+    </Fragment>
+  </ProductFilters>
+
+  <div id="special-sections">
+    {sections.map((s, i) => (
+      <section id={s.id} class="container-fluid special-section" data-filter-group data-date={s.date} aria-labelledby={`${s.id}-title`}>
+        <h2 class="section-title" id={`${s.id}-title`}>{s.emoji} {s.name}</h2>
+        <ProductGrid products={s.products} eagerCount={i === 0 ? 4 : 0} />
+      </section>
+    ))}
+  </div>
+  <ProductModal />
+</BaseLayout>
+
+<script>
+  // Riordina le sezioni in base alla festività più vicina a oggi (la build può essere "vecchia").
+  const container = document.getElementById('special-sections')!;
+  const select = document.getElementById('section-select') as HTMLSelectElement;
+
+  const daysUntil = (date: string) => {
+    const [d, m] = date.split('/').map(Number);
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    let next = new Date(now.getFullYear(), m - 1, d);
+    if (next < today) next = new Date(now.getFullYear() + 1, m - 1, d);
+    return next.getTime() - today.getTime();
+  };
+  const byDate = (a: HTMLElement, b: HTMLElement) => daysUntil(a.dataset.date!) - daysUntil(b.dataset.date!);
+
+  container.append(...[...container.querySelectorAll<HTMLElement>('section[data-date]')].sort(byDate));
+  select.append(...[...select.querySelectorAll<HTMLOptionElement>('option')].sort(byDate));
+  select.selectedIndex = 0;
+
+  select.addEventListener('change', () => {
+    document.getElementById(select.value)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+</script>

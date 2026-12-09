@@ -1,0 +1,52 @@
+---
+import { contacts } from '../lib/content';
+const mapSrc =
+  'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2821.443548544836!2d7.7075821757666985!3d44.99561397107016!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47880d071b919c9b%3A0x6373cc837ebee747!2sPiccole%20Cose%20Dolci!5e0!3m2!1sit!2sit!4v1709651136930!5m2!1sit!2sit';
+const socials = [
+  { href: contacts.whatsappHref, icon: 'whatsapp', label: 'WhatsApp', external: true },
+  { href: contacts.facebook, icon: 'facebook', label: 'Facebook', external: true },
+  { href: contacts.instagram, icon: 'instagram', label: 'Instagram', external: true },
+  { href: contacts.phoneHref, icon: 'telephone', label: 'Telefono', external: false },
+].filter((s) => s.href);
+---
+
+<footer class="appbar-custom site-footer pt-4 pb-2 mt-5">
+  <div class="container-fluid">
+    <div class="row text-center g-4">
+      <div class="col-sm-4">
+        <img src="/assets/logfooter.webp" class="rounded-circle footer-logo" alt="Logo Piccole Cose Dolci" width="200" height="200" loading="lazy" />
+        <p class="footer-note text-secondary-custom py-2">
+          Le foto dei prodotti sono di proprietà<br />PICCOLE COSE DOLCI SNC<br />Moncalieri - Torino
+        </p>
+      </div>
+      <div class="col-sm-4">
+        <h2 class="h5">Vieni a trovarci <i class="bi bi-geo-alt-fill" aria-hidden="true"></i></h2>
+        <p class="small mb-2">{contacts.address}</p>
+        <div class="map-container">
+          <iframe src={mapSrc} width="100%" height="100%" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Mappa: Piccole Cose Dolci, Moncalieri"></iframe>
+        </div>
+      </div>
+      <div class="col-sm-4">
+        <h2 class="h5">Social e contatti</h2>
+        <div class="d-flex justify-content-center gap-3 social-links">
+          {socials.map((s) => (
+            <a href={s.href} aria-label={s.label} target={s.external ? '_blank' : undefined} rel={s.external ? 'noopener' : undefined}>
+              <i class={`bi bi-${s.icon}`} aria-hidden="true"></i>
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center mt-4 small">
+      <p class="mb-1">Sito realizzato da <a href="https://www.linkedin.com/in/morenoboasso" target="_blank" rel="noopener">Moreno Boasso</a></p>
+      <p class="mb-1">P.IVA: 07494730018</p>
+      <p class="footer-links">
+        <a href="/privacy_policy.html">Privacy Policy</a> |
+        <a href="/cookie-policy.html">Cookie Policy</a> |
+        <a href="/ingredienti.html">Ingredienti e allergeni</a> |
+        <a href="/contatti.html">Contatti</a>
+      </p>
+    </div>
+  </div>
+</footer>

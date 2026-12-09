@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { contacts } from '../lib/content';
+---
+
+<BaseLayout title="Cookie Policy - Piccole Cose Dolci" description="Informativa sui cookie per il sito Piccole Cose Dolci." ogImage="/assets/Logo.webp">
+  <div class="container legal-page py-5">
+    <h1>Cookie Policy</h1>
+    <p>Questa pagina descrive l'uso dei cookie sul sito di Piccole Cose Dolci.</p>
+
+    <h2>Cosa sono i cookie</h2>
+    <p>I cookie sono piccoli file di testo che i siti visitati inviano al tuo dispositivo, dove vengono memorizzati per essere poi ritrasmessi agli stessi siti alla visita successiva.</p>
+
+    <h2>Tipologie di cookie utilizzati</h2>
+    <ul>
+      <li><strong>Cookie tecnici</strong>: necessari al corretto funzionamento del sito.</li>
+      <li><strong>Cookie di misurazione</strong>: utilizzati per statistiche aggregate e anonime.</li>
+      <li><strong>Cookie per la pubblicità</strong>: utilizzati da Google AdSense per mostrare annunci; sono attivati solo con il tuo consenso.</li>
+    </ul>
+
+    <h2>Gestione delle preferenze</h2>
+    <p>Puoi modificare in qualsiasi momento la tua scelta relativa ai cookie.</p>
+    <button id="update-consent" type="button" class="btn btn-dark">Aggiorna preferenze cookie</button>
+
+    <h2>Terze parti</h2>
+    <p>Per maggiori informazioni sui cookie di Google, visita le relative informative fornite da Google.</p>
+
+    <h2>Contatti</h2>
+    <p>Per domande su questa Cookie Policy: <a href={`mailto:${contacts.email}`}>{contacts.email}</a></p>
+  </div>
+</BaseLayout>
+
+<script>
+  document.getElementById('update-consent')!.addEventListener('click', () => {
+    try { localStorage.removeItem('pasticceria_consent'); } catch {}
+    window.location.reload();
+  });
+</script>

@@ -1,0 +1,74 @@
+name: Build e pubblicazione sito
+
+on:
+  push:
+    branches: [main]
+  # pulsante "🔄 Pubblica sito" nel Google Sheet
+  repository_dispatch:
+    types: [publish]
+  # fallback: ogni notte alle 03:00 UTC
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # Ultimo contenuto valido + foto già scaricate da Drive (rete di sicurezza se il foglio non risponde)
+      - name: Ripristina ultimo contenuto valido
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            src/data/content.json
+            public/assets/remote
+          key: content-${{ github.run_id }}
+          restore-keys: content-
+
+      - name: Scarica contenuti dal Google Sheet
+        run: npm run sync
+        env:
+          SHEET_ID: ${{ vars.SHEET_ID }}
+
+      - name: Build Astro
+        run: npx astro build
+
+      - name: Salva contenuto valido
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            src/data/content.json
+            public/assets/remote
+          key: content-${{ github.run_id }}
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
