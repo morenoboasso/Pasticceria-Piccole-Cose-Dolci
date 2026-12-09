@@ -527,9 +527,11 @@ main {
   justify-content: center;
   gap: 0.25rem 1rem;
 }
-.footer-copyright-note {
+.footer-legal {
   margin: 0.5rem 0 0;
-  text-align: center;
+}
+.footer-copyright-note {
+  margin: 0.25rem 0 0;
   font-size: 0.72rem;
   opacity: 0.7;
 }
